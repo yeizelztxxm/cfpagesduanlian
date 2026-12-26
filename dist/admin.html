@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>短链管理后台</title>
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8f9fa; color: #333; padding: 2rem 1rem;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .5rem; }
+  h1 { font-size: 1.5rem; color: #222; }
+  .head-right { display: flex; align-items: center; gap: .8rem; }
+  .db-status {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .4rem .9rem; border-radius: 2rem; font-size: .85rem; background: #eee; color: #777;
+  }
+  .db-status .dot { width: .6rem; height: .6rem; border-radius: 50%; background: #aaa; }
+  .db-status.on { background: #e8f5e9; color: #2e7d32; }
+  .db-status.on .dot { background: #27ae60; box-shadow: 0 0 0 3px rgba(39,174,96,.18); }
+  .db-status.off { background: #fdecea; color: #c0392b; }
+  .db-status.off .dot { background: #e74c3c; }
+  .card { background: #fff; border-radius: .75rem; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 1rem; color: #222; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  th { color: #888; font-weight: 500; }
+  td.path { font-family: Consolas, monospace; white-space: nowrap; }
+  td.target { word-break: break-all; color: #666; }
+  .badge { padding: .15rem .5rem; border-radius: .3rem; font-size: .75rem; font-weight: 500; }
+  .badge.redirect { background: #f0f0f0; color: #555; }
+  .badge.choice { background: #e3f2fd; color: #1976d2; }
+  label { display: block; font-size: .85rem; color: #666; margin: .8rem 0 .3rem; }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: .55rem .7rem; border: 1px solid #ddd; border-radius: .4rem;
+    font-size: .9rem; background: #fff;
+  }
+  input:focus, select:focus { outline: none; border-color: #333; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 200px; }
+  button {
+    padding: .55rem 1.2rem; border: none; border-radius: .4rem; cursor: pointer;
+    font-size: .9rem; background: #333; color: #fff; transition: background .2s;
+  }
+  button:hover { background: #555; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.secondary { background: #e8e8e8; color: #333; }
+  button.secondary:hover { background: #d8d8d8; }
+  button.danger { background: transparent; color: #e74c3c; padding: .2rem .5rem; }
+  button.danger:hover { background: #fdecea; }
+  button.edit { background: transparent; color: #1976d2; padding: .2rem .5rem; }
+  button.edit:hover { background: #e3f2fd; }
+  .actions { display: flex; gap: .6rem; margin-top: 1.2rem; align-items: center; flex-wrap: wrap; }
+  .opt-row { display: flex; gap: .5rem; margin-bottom: .5rem; align-items: center; }
+  .opt-row input { flex: 1; min-width: 0; }
+  .status-msg { font-size: .85rem; }
+  .status-msg.ok { color: #27ae60; }
+  .status-msg.err { color: #e74c3c; }
+  .empty { color: #aaa; text-align: center; padding: 1rem; }
+  .log-list { font-family: Consolas, monospace; font-size: .8rem; max-height: 260px; overflow: auto; }
+  .log-item { display: flex; gap: .8rem; padding: .3rem .2rem; border-bottom: 1px solid #f5f5f5; }
+  .log-item:last-child { border-bottom: none; }
+  .log-time { color: #999; white-space: nowrap; }
+  .log-level { white-space: nowrap; font-weight: 600; }
+  .log-item.info .log-level { color: #1976d2; }
+  .log-item.ok .log-level { color: #27ae60; }
+  .log-item.warn .log-level { color: #e67e22; }
+  .log-item.error .log-level { color: #e74c3c; }
+  .log-msg { word-break: break-all; color: #555; }
+  .tip { background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00; font-size: .85rem;
+    padding: .8rem 1rem; border-radius: .5rem; margin-bottom: 1.5rem; line-height: 1.7; }
+  .login-box { max-width: 380px; margin: 10vh auto 0; }
+  footer { text-align: center; color: #999; font-size: .85rem; padding: 1.5rem 0 .5rem; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="container" id="app">
+
+  <!-- 登录 -->
+  <div v-if="!authed" class="card login-box">
+    <h2>🔐 管理后台登录</h2>
+    <label>密码（Pages 环境变量 ADMIN_PASSWORD）</label>
+    <input type="password" v-model="password" @keyup.enter="login" placeholder="请输入管理密码" />
+    <div class="actions">
+      <button @click="login" :disabled="logging">{{ logging ? '登录中…' : '登录' }}</button>
+      <span class="status-msg err">{{ loginError }}</span>
+    </div>
+  </div>
+
+  <!-- 面板 -->
+  <template v-else>
+    <header>
+      <h1>🔗 短链管理后台</h1>
+      <div class="head-right">
+        <div class="db-status" :class="status.connected ? 'on' : 'off'">
+          <span class="dot"></span>
+          <span v-if="status.checking">检测数据库连接中…</span>
+          <span v-else-if="status.connected">已连接 D1 · {{ status.count }} 条短链</span>
+          <span v-else>未连接：{{ status.error || '未知原因' }}</span>
+        </div>
+        <button class="secondary" @click="logout">退出</button>
+      </div>
+    </header>
+
+    <div class="tip">
+      💡 短链数据存于 Cloudflare D1，增删改<strong>即时生效</strong>，前端运行时查询，无需重新部署。
+      修改本面板或 Functions 代码后 push 到 GitHub 才会触发 Pages 重新构建。
+    </div>
+
+    <div class="card">
+      <h2>所有短链</h2>
+      <table>
+        <thead><tr><th>路径</th><th>类型</th><th>目标 / 选项</th><th style="width:110px">操作</th></tr></thead>
+        <tbody>
+          <tr v-if="!links.length"><td colspan="4" class="empty">{{ loading ? '加载中…' : 'links 表为空，下方添加第一条' }}</td></tr>
+          <tr v-for="l in links" :key="l.path">
+            <td class="path">{{ l.path }}</td>
+            <td><span class="badge" :class="l.type">{{ l.type === 'choice' ? '选择' : '跳转' }}</span></td>
+            <td class="target">{{ summary(l) }}</td>
+            <td>
+              <button class="edit" @click="fillForm(l)">编辑</button>
+              <button class="danger" @click="del(l)">删除</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>{{ editingPath ? '编辑短链 ' + editingPath : '新增短链' }}</h2>
+      <div class="row">
+        <div>
+          <label>路径（如 /github）</label>
+          <input type="text" v-model="form.path" placeholder="/github" />
+        </div>
+        <div>
+          <label>类型</label>
+          <select v-model="form.type">
+            <option value="redirect">普通跳转</option>
+            <option value="choice">选择页面</option>
+          </select>
+        </div>
+      </div>
+
+      <div v-if="form.type === 'redirect'">
+        <label>目标 URL</label>
+        <input type="text" v-model="form.target" placeholder="https://example.com" />
+      </div>
+
+      <div v-else>
+        <label>页面标题</label>
+        <input type="text" v-model="form.title" placeholder="选择" />
+        <label>选项（标签 / 描述 / URL）</label>
+        <div class="opt-row" v-for="(o, i) in form.options" :key="i">
+          <input type="text" v-model="o.label" placeholder="标签" />
+          <input type="text" v-model="o.description" placeholder="描述" />
+          <input type="text" v-model="o.url" placeholder="https://..." />
+          <button type="button" class="danger" @click="removeOption(i)">×</button>
+        </div>
+        <button type="button" class="secondary" @click="addOption">+ 添加选项</button>
+      </div>
+
+      <div class="actions">
+        <button @click="save">保存</button>
+        <button v-if="editingPath" class="secondary" @click="resetForm">取消编辑</button>
+        <span class="status-msg" :class="msg.ok ? 'ok' : 'err'">{{ msg.show ? msg.text : '' }}</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>操作日志</h2>
+      <div class="actions" style="margin:0 0 .8rem">
+        <button type="button" class="secondary" @click="loadLogs">刷新</button>
+        <button type="button" class="secondary" @click="logs = []">清空显示</button>
+        <label style="margin:0;display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:#666">
+          <input type="checkbox" v-model="autoLogs" style="width:auto" /> 自动刷新（5s）
+        </label>
+      </div>
+      <div class="log-list">
+        <div v-if="!logs.length" class="empty">暂无日志</div>
+        <div class="log-item" :class="e.level" v-for="(e, i) in logs" :key="i">
+          <span class="log-time">{{ e.time }}</span>
+          <span class="log-level">{{ e.level.toUpperCase() }}</span>
+          <span class="log-msg">{{ e.msg }}</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      🔗 QuickLink 短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1<br />
+      数据实时生效 · 建议叠加 Cloudflare Access 加强防护
+    </footer>
+  </template>
+</div>
+
+<script>
+(function () {
+  var createApp = Vue.createApp, ref = Vue.ref, reactive = Vue.reactive, onMounted = Vue.onMounted;
+
+  createApp({
+    setup: function () {
+      var BASE = '/api/admin';
+      var authed = ref(false);
+      var password = ref('');
+      var loginError = ref('');
+      var logging = ref(false);
+      var links = ref([]);
+      var loading = ref(true);
+      var status = reactive({ connected: false, count: 0, error: '', checking: true });
+      var logs = ref([]);
+      var autoLogs = ref(true);
+      var form = reactive({ path: '', type: 'redirect', target: '', title: '', options: [] });
+      var editingPath = ref(null);
+      var msg = reactive({ text: '', ok: false, show: false });
+
+      function api(url, opts) {
+        return fetch(url, opts).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (r.status === 401) { authed.value = false; throw new Error('unauthorized'); }
+            if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+            return d;
+          });
+        });
+      }
+
+      function flash(text, ok) {
+        msg.text = text; msg.ok = ok; msg.show = true;
+        setTimeout(function () { if (msg.text === text) msg.show = false; }, 4000);
+      }
+
+      function login() {
+        logging.value = true; loginError.value = '';
+        fetch(BASE + '/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: password.value }),
+        }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+          .then(function (res) {
+            if (res.d.ok) { authed.value = true; refreshAll(); }
+            else loginError.value = res.d.error || ('登录失败 HTTP ' + res.s);
+          })
+          .catch(function (e) { loginError.value = e.message; })
+          .finally(function () { logging.value = false; });
+      }
+
+      function logout() {
+        fetch(BASE + '/logout', { method: 'POST' }).finally(function () { authed.value = false; password.value = ''; });
+      }
+
+      function parseRow(row) {
+        if (row.type === 'choice') {
+          var options = [];
+          try { options = JSON.parse(row.target || '[]'); } catch (e) {}
+          return { path: row.path, type: 'choice', title: row.title || '', options: options };
+        }
+        return { path: row.path, type: 'redirect', target: row.target || '' };
+      }
+
+      function summary(l) {
+        if (l.type === 'choice') {
+          return l.title + ' → ' + l.options.map(function (o) { return o.label; }).join('、');
+        }
+        return l.target;
+      }
+
+      function load() {
+        return api(BASE + '/links').then(function (d) {
+          links.value = (d.links || []).map(parseRow);
+          loading.value = false;
+        }).catch(function (e) {
+          loading.value = false;
+          if (e.message !== 'unauthorized') flash('读取 D1 失败: ' + e.message, false);
+        });
+      }
+
+      function loadStatus() {
+        return api(BASE + '/status').then(function (d) {
+          status.connected = !!d.connected;
+          status.count = d.count || 0;
+          status.error = d.error || '';
+          status.checking = false;
+        }).catch(function (e) {
+          if (e.message !== 'unauthorized') {
+            status.connected = false; status.error = e.message; status.checking = false;
+          }
+        });
+      }
+
+      function loadLogs() {
+        return api(BASE + '/logs').then(function (d) {
+          logs.value = d.logs || [];
+        }).catch(function () {});
+      }
+
+      function fillForm(l) {
+        editingPath.value = l.path;
+        form.path = l.path;
+        form.type = l.type;
+        form.target = l.target || '';
+        form.title = l.title || '';
+        form.options = l.type === 'choice'
+          ? l.options.map(function (o) { return { label: o.label, description: o.description, url: o.url }; })
+          : [];
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      }
+
+      function resetForm() {
+        editingPath.value = null;
+        form.path = ''; form.type = 'redirect'; form.target = ''; form.title = ''; form.options = [];
+      }
+
+      function addOption() { form.options.push({ label: '', description: '', url: '' }); }
+      function removeOption(i) { form.options.splice(i, 1); }
+
+      function save() {
+        var body = { path: form.path, type: form.type };
+        if (form.type === 'redirect') body.target = form.target;
+        else { body.title = form.title; body.options = form.options; }
+        api(BASE + '/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }).then(function () {
+          flash((editingPath.value ? '已更新 ' : '已添加 ') + form.path, true);
+          resetForm();
+          refreshAll();
+        }).catch(function (e) {
+          if (e.message !== 'unauthorized') flash('保存失败: ' + e.message, false);
+        });
+      }
+
+      function del(l) {
+        if (!confirm('删除 ' + l.path + ' ？')) return;
+        api(BASE + '/links?path=' + encodeURIComponent(l.path), { method: 'DELETE' }).then(function () {
+          if (editingPath.value === l.path) resetForm();
+          refreshAll();
+        }).catch(function (e) {
+          if (e.message !== 'unauthorized') flash('删除失败: ' + e.message, false);
+        });
+      }
+
+      function refreshAll() { load(); loadStatus(); loadLogs(); }
+
+      onMounted(function () {
+        // 用 status 探测是否已有有效 Cookie（免重复登录）
+        loadStatus().then(function () {
+          if (status.connected || status.error) {
+            // 401 会把 authed 置 false；到这里说明已登录
+            authed.value = true;
+            refreshAll();
+          }
+        });
+        setInterval(function () { if (autoLogs.value && authed.value) loadLogs(); }, 5000);
+        setInterval(function () { if (authed.value) loadStatus(); }, 15000);
+      });
+
+      return {
+        authed: authed, password: password, loginError: loginError, logging: logging,
+        links: links, loading: loading, status: status, logs: logs, autoLogs: autoLogs,
+        form: form, editingPath: editingPath, msg: msg,
+        login: login, logout: logout, summary: summary, loadLogs: loadLogs,
+        fillForm: fillForm, resetForm: resetForm, addOption: addOption, removeOption: removeOption,
+        save: save, del: del,
+      };
+    }
+  }).mount('#app');
+})();
+</script>
+</body>
+</html>

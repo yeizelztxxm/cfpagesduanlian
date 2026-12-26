@@ -77,6 +77,7 @@ async function main() {
   console.log('  1. Pages 构建设置：Build command = node build.js，输出目录 = dist');
   console.log('  2. functions/ 目录会被 Pages 自动加载（无需单独部署 Worker）');
   console.log('  3. 需在 Pages 项目绑定 D1（变量名 DB），见 wrangler.toml');
+  console.log('  4. 需配置环境变量 ADMIN_PASSWORD（管理后台密码），后台入口为 /admin.html');
 }
 
 main().catch((err) => {
