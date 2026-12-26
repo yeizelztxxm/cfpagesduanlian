@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>短链管理后台</title>
+<title>夜瑗yeizny短链管理后台</title>
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,7 +83,7 @@
   <!-- 登录 -->
   <div v-if="!authed" class="card login-box">
     <h2>🔐 管理后台登录</h2>
-    <label>密码（Pages 环境变量 ADMIN_PASSWORD）</label>
+    <label>密码</label>
     <input type="password" v-model="password" @keyup.enter="login" placeholder="请输入管理密码" />
     <div class="actions">
       <button @click="login" :disabled="logging">{{ logging ? '登录中…' : '登录' }}</button>
@@ -94,7 +94,7 @@
   <!-- 面板 -->
   <template v-else>
     <header>
-      <h1>🔗 短链管理后台</h1>
+      <h1>🔗 夜瑗yeizny短链管理后台</h1>
       <div class="head-right">
         <div class="db-status" :class="status.connected ? 'on' : 'off'">
           <span class="dot"></span>
@@ -191,7 +191,7 @@
     </div>
 
     <footer>
-      🔗 QuickLink 短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1<br />
+      🔗 夜瑗yeizny短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1<br />
       数据实时生效 · 建议叠加 Cloudflare Access 加强防护
     </footer>
   </template>

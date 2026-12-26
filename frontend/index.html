@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickLink 短链</title>
+  <title>夜瑗yeizny短链</title>
   <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,13 +63,13 @@
   <!-- 加载中 -->
   <div v-if="view === 'loading'" class="center">
     <div class="spinner"></div>
-    <p class="subtitle" style="margin:0">查询 D1 短链…</p>
+    <p class="subtitle" style="margin:0">查询 夜瑗yeizny 短链…</p>
   </div>
 
   <!-- 主页面（无参数访问） -->
   <div v-else-if="view === 'home'">
-    <h1>🔗 QuickLink</h1>
-    <p class="subtitle">共 {{ links.length }} 个短链 · 数据来自 Cloudflare D1</p>
+    <h1>🔗 夜瑗yeizny 短链</h1>
+    <p class="subtitle">共 {{ links.length }} 个短链</p>
     <a v-for="l in links" :key="l.path" :href="l.path" class="card">
       <span class="path">{{ l.path }}</span>
       <span class="target">{{ describe(l) }}</span>
@@ -100,20 +100,20 @@
   <div v-else-if="view === '404'" class="center">
     <div class="big warn">404</div>
     <h1 style="margin:1rem 0 .5rem">短链不存在</h1>
-    <p class="subtitle">路径 <code>{{ path }}</code> 在 D1 中没有对应的跳转目标。</p>
+    <p class="subtitle">路径 <code>{{ path }}</code> 在 夜瑗yeizny 中没有对应的跳转目标。</p>
     <a href="/" class="link-btn">回到首页 →</a>
   </div>
 
   <!-- 查询失败 -->
   <div v-else class="center">
     <div class="big warn">!</div>
-    <h1 style="margin:1rem 0 .5rem">D1 查询失败</h1>
+    <h1 style="margin:1rem 0 .5rem">夜瑗yeizny 查询失败</h1>
     <p class="subtitle">{{ error }}</p>
     <a href="/" class="link-btn">重试 / 回首页</a>
   </div>
 
   <footer>
-    ⚡ Powered by Cloudflare Pages + D1 · Vue 3<br />
+    🔗 夜瑗yeizny短链管理后台<br />
     <a href="/">首页</a> · 运行时查询短链目标，自动跳转
   </footer>
 </main>
@@ -153,7 +153,7 @@
           links.value = (res.data.links || []).filter(function (l) { return l.path !== '/'; });
           view.value = 'home';
         }).catch(function (e) {
-          console.error('[QuickLink] D1 查询失败:', e);
+          console.error('[夜瑗yeizny] D1 查询失败:', e);
           error.value = '无法连接 D1：' + e.message;
           view.value = 'error';
         });
@@ -164,21 +164,21 @@
         apiQuery(path).then(function (res) {
           if (!res.data || res.data.ok !== true) { view.value = '404'; return; }
           var link = res.data.link;
-          console.log('[QuickLink] 路径 ' + path + ' 查询 D1 结果:', link);
+          console.log('[夜瑗yeizny] 路径 ' + path + ' 查询 D1 结果:', link);
           if (link.type === 'choice') {
             var opts = [];
             try { opts = JSON.parse(link.target || '[]'); } catch (e) {}
             choice.value = { title: link.title || '选择', options: opts };
-            console.log('[QuickLink] 选择页面配置:', choice.value);
+            console.log('[夜瑗yeizny] 选择页面配置:', choice.value);
             view.value = 'choice';
           } else {
             target.value = link.target;
-            console.log('[QuickLink] 自动跳转 -> ' + link.target);
+            console.log('[夜瑗yeizny] 自动跳转 -> ' + link.target);
             view.value = 'redirect';
             setTimeout(function () { location.replace(link.target); }, 300);
           }
         }).catch(function (e) {
-          console.error('[QuickLink] D1 查询失败:', e);
+          console.error('[夜瑗yeizny] D1 查询失败:', e);
           error.value = '无法连接 D1：' + e.message;
           view.value = 'error';
         });
