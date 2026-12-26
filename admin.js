@@ -91,7 +91,7 @@ const PAGE = `<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>夜瑗yeizny短链管理后台</title>
-<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="/vue.global.prod.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -534,6 +534,16 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(PAGE);
+    }
+
+    // 本地托管 Vue 运行时（与 frontend/ 同源，避免 CDN 被墙）
+    if (req.method === 'GET' && url.pathname === '/vue.global.prod.js') {
+      const vueFile = path.join(__dirname, 'frontend', 'vue.global.prod.js');
+      if (fs.existsSync(vueFile)) {
+        res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+        return res.end(fs.readFileSync(vueFile));
+      }
+      return sendJSON(res, 404, { error: 'vue.global.prod.js 不存在，请重新下载' });
     }
 
     // 数据库连接状态
