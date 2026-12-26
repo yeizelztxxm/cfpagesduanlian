@@ -161,7 +161,7 @@
     <p class="subtitle">共 {{ links.length }} 个短链</p>
     <a v-for="l in links" :key="l.path" :href="l.path" class="card">
       <span class="path">{{ l.path }}</span>
-      <span class="target">{{ describe(l) }}</span>
+      <span class="target">Go?</span>
       <span class="badge" :class="l.type">{{ l.type === 'choice' ? '✨ 选择' : '🚀 跳转' }}</span>
     </a>
     <p v-if="!links.length" class="subtitle">(｡•́︿•̀｡) 暂无短链，去管理后台添加吧～</p>
