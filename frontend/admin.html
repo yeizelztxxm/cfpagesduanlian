@@ -7,82 +7,160 @@
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #f8f9fa; color: #333; padding: 2rem 1rem;
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #5b4a6b; padding: 2rem 1rem;
+    background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 45%, #e0f2fe 100%);
+    background-attachment: fixed;
+    min-height: 100vh; overflow-x: hidden;
   }
-  .container { max-width: 960px; margin: 0 auto; }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .5rem; }
-  h1 { font-size: 1.5rem; color: #222; }
-  .head-right { display: flex; align-items: center; gap: .8rem; }
+
+  /* ===== 漂浮装饰 ===== */
+  .deco { position: fixed; z-index: 0; pointer-events: none; user-select: none;
+    filter: drop-shadow(0 4px 10px rgba(244,114,182,.25)); animation: float 7s ease-in-out infinite; }
+  .deco.d1 { top: 7%;  left: 5%;  font-size: 1.9rem; animation-delay: 0s; }
+  .deco.d2 { top: 14%; right: 7%; font-size: 1.5rem; animation-delay: 1.2s; }
+  .deco.d3 { top: 52%; left: 3%;  font-size: 1.3rem; animation-delay: 2.4s; }
+  .deco.d4 { bottom: 15%; right: 5%; font-size: 2rem; animation-delay: .6s; }
+  .deco.d5 { top: 34%; right: 14%; font-size: 1rem;  animation-delay: 3s; }
+  .deco.d6 { bottom: 28%; left: 9%; font-size: 1.1rem; animation-delay: 1.8s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-14px) rotate(6deg); }
+  }
+
+  /* ===== 极光光斑 ===== */
+  body::before, body::after {
+    content: ""; position: fixed; z-index: 0; border-radius: 50%;
+    filter: blur(90px); opacity: .5; pointer-events: none;
+  }
+  body::before { width: 420px; height: 420px; top: -120px; right: -100px;
+    background: radial-gradient(circle, #f9a8d4, transparent 70%); }
+  body::after  { width: 380px; height: 380px; bottom: -120px; left: -100px;
+    background: radial-gradient(circle, #a5b4fc, transparent 70%); }
+
+  .container { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .8rem; }
+  h1 {
+    font-size: 1.5rem; font-weight: 800; letter-spacing: .02em;
+    background: linear-gradient(90deg, #ec4899, #a855f7, #60a5fa);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .head-right { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+
+  /* ===== 数据库连接状态 ===== */
   .db-status {
     display: inline-flex; align-items: center; gap: .5rem;
-    padding: .4rem .9rem; border-radius: 2rem; font-size: .85rem; background: #eee; color: #777;
+    padding: .45rem 1rem; border-radius: 999px; font-size: .85rem; font-weight: 600;
+    background: rgba(255,255,255,.7); color: #9d8bb0;
+    border: 1px solid rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(236,72,153,.08);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .db-status .dot { width: .6rem; height: .6rem; border-radius: 50%; background: #aaa; }
-  .db-status.on { background: #e8f5e9; color: #2e7d32; }
-  .db-status.on .dot { background: #27ae60; box-shadow: 0 0 0 3px rgba(39,174,96,.18); }
-  .db-status.off { background: #fdecea; color: #c0392b; }
-  .db-status.off .dot { background: #e74c3c; }
-  .card { background: #fff; border-radius: .75rem; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 1.5rem; margin-bottom: 1.5rem; }
-  .card h2 { font-size: 1.05rem; margin-bottom: 1rem; color: #222; }
+  .db-status .dot { width: .6rem; height: .6rem; border-radius: 50%; background: #cbb8d9; }
+  .db-status.on { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+  .db-status.on .dot { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.2); animation: breathe 2s ease-in-out infinite; }
+  .db-status.off { background: #fff1f2; color: #e11d48; border-color: #fecdd3; }
+  .db-status.off .dot { background: #fb7185; }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+  /* ===== 玻璃卡片 ===== */
+  .card {
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 1.25rem; box-shadow: 0 8px 24px rgba(236,72,153,.10);
+    padding: 1.5rem; margin-bottom: 1.5rem; transition: box-shadow .25s ease;
+  }
+  .card:hover { box-shadow: 0 12px 30px rgba(168,85,247,.14); }
+  .card h2 { font-size: 1.05rem; margin-bottom: 1rem; color: #7c3aed; }
+  .card h2::before { content: "✦ "; color: #f472b6; }
+
+  /* ===== 表格 ===== */
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
-  th { color: #888; font-weight: 500; }
-  td.path { font-family: Consolas, monospace; white-space: nowrap; }
-  td.target { word-break: break-all; color: #666; }
-  .badge { padding: .15rem .5rem; border-radius: .3rem; font-size: .75rem; font-weight: 500; }
-  .badge.redirect { background: #f0f0f0; color: #555; }
-  .badge.choice { background: #e3f2fd; color: #1976d2; }
-  label { display: block; font-size: .85rem; color: #666; margin: .8rem 0 .3rem; }
+  th, td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid rgba(236,72,153,.10); vertical-align: top; }
+  th { color: #a78bfa; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.path { font-family: Consolas, monospace; white-space: nowrap; color: #db2777; }
+  td.target { word-break: break-all; color: #7a6a8a; }
+  .badge { padding: .18rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  .badge.redirect { background: #dbeafe; color: #3b82f6; }
+  .badge.choice   { background: #fce7f3; color: #ec4899; }
+
+  /* ===== 表单 ===== */
+  label { display: block; font-size: .85rem; color: #9d8bb0; margin: .8rem 0 .3rem; }
   input[type=text], input[type=password], select {
-    width: 100%; padding: .55rem .7rem; border: 1px solid #ddd; border-radius: .4rem;
-    font-size: .9rem; background: #fff;
+    width: 100%; padding: .6rem .8rem; border: 1.5px solid rgba(196,181,253,.5); border-radius: .8rem;
+    font-size: .9rem; background: rgba(255,255,255,.85); color: #5b4a6b; transition: all .2s ease;
   }
-  input:focus, select:focus { outline: none; border-color: #333; }
+  input::placeholder { color: #cbb8d9; }
+  input:focus, select:focus { outline: none; border-color: #f472b6; box-shadow: 0 0 0 3px rgba(244,114,182,.15); }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; }
   .row > div { flex: 1; min-width: 200px; }
+
+  /* ===== 按钮 ===== */
   button {
-    padding: .55rem 1.2rem; border: none; border-radius: .4rem; cursor: pointer;
-    font-size: .9rem; background: #333; color: #fff; transition: background .2s;
+    padding: .6rem 1.3rem; border: none; border-radius: 999px; cursor: pointer;
+    font-size: .9rem; font-weight: 600; color: #fff;
+    background: linear-gradient(120deg, #f472b6, #a855f7);
+    box-shadow: 0 5px 14px rgba(236,72,153,.3); transition: all .25s ease;
   }
-  button:hover { background: #555; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  button.secondary { background: #e8e8e8; color: #333; }
-  button.secondary:hover { background: #d8d8d8; }
-  button.danger { background: transparent; color: #e74c3c; padding: .2rem .5rem; }
-  button.danger:hover { background: #fdecea; }
-  button.edit { background: transparent; color: #1976d2; padding: .2rem .5rem; }
-  button.edit:hover { background: #e3f2fd; }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(168,85,247,.35); }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  button.secondary { background: rgba(255,255,255,.9); color: #7c3aed; border: 1.5px solid #e9d5ff; box-shadow: none; }
+  button.secondary:hover { background: #faf5ff; border-color: #d8b4fe; }
+  button.danger { background: transparent; color: #fb7185; padding: .2rem .5rem; border-radius: .5rem; box-shadow: none; transform: none; }
+  button.danger:hover { background: #fff1f2; }
+  button.edit { background: transparent; color: #60a5fa; padding: .2rem .5rem; border-radius: .5rem; box-shadow: none; transform: none; }
+  button.edit:hover { background: #eff6ff; }
+
   .actions { display: flex; gap: .6rem; margin-top: 1.2rem; align-items: center; flex-wrap: wrap; }
   .opt-row { display: flex; gap: .5rem; margin-bottom: .5rem; align-items: center; }
   .opt-row input { flex: 1; min-width: 0; }
-  .status-msg { font-size: .85rem; }
-  .status-msg.ok { color: #27ae60; }
-  .status-msg.err { color: #e74c3c; }
-  .empty { color: #aaa; text-align: center; padding: 1rem; }
+  .status-msg { font-size: .85rem; font-weight: 600; }
+  .status-msg.ok { color: #10b981; }
+  .status-msg.err { color: #f43f5e; }
+  .empty { color: #cbb8d9; text-align: center; padding: 1rem; }
+
+  /* ===== 日志 ===== */
   .log-list { font-family: Consolas, monospace; font-size: .8rem; max-height: 260px; overflow: auto; }
-  .log-item { display: flex; gap: .8rem; padding: .3rem .2rem; border-bottom: 1px solid #f5f5f5; }
+  .log-item { display: flex; gap: .8rem; padding: .35rem .2rem; border-bottom: 1px dashed rgba(236,72,153,.12); }
   .log-item:last-child { border-bottom: none; }
-  .log-time { color: #999; white-space: nowrap; }
-  .log-level { white-space: nowrap; font-weight: 600; }
-  .log-item.info .log-level { color: #1976d2; }
-  .log-item.ok .log-level { color: #27ae60; }
-  .log-item.warn .log-level { color: #e67e22; }
-  .log-item.error .log-level { color: #e74c3c; }
-  .log-msg { word-break: break-all; color: #555; }
-  .tip { background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00; font-size: .85rem;
-    padding: .8rem 1rem; border-radius: .5rem; margin-bottom: 1.5rem; line-height: 1.7; }
-  .login-box { max-width: 380px; margin: 10vh auto 0; }
-  footer { text-align: center; color: #999; font-size: .85rem; padding: 1.5rem 0 .5rem; line-height: 1.8; }
+  .log-time { color: #b8a6c9; white-space: nowrap; }
+  .log-level { white-space: nowrap; font-weight: 700; }
+  .log-item.info .log-level { color: #60a5fa; }
+  .log-item.ok .log-level { color: #34d399; }
+  .log-item.warn .log-level { color: #fbbf24; }
+  .log-item.error .log-level { color: #fb7185; }
+  .log-msg { word-break: break-all; color: #7a6a8a; }
+
+  /* ===== 提示 / 登录 / 页脚 ===== */
+  .tip {
+    background: rgba(254,249,195,.8); border: 1px solid #fde68a; color: #a16207; font-size: .85rem;
+    padding: .9rem 1.1rem; border-radius: 1rem; margin-bottom: 1.5rem; line-height: 1.8;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .login-box { max-width: 400px; margin: 10vh auto 0; border-radius: 1.5rem; }
+  .login-box h2 { font-size: 1.2rem; }
+  .login-kaomoji { text-align: center; font-size: 2.4rem; margin-bottom: .6rem; }
+  footer { text-align: center; color: #b39cc4; font-size: .85rem; padding: 1.5rem 0 .5rem; line-height: 1.9; }
 </style>
 </head>
 <body>
+  <!-- 漂浮装饰 -->
+  <span class="deco d1">🌸</span>
+  <span class="deco d2">✨</span>
+  <span class="deco d3">☁️</span>
+  <span class="deco d4">🎀</span>
+  <span class="deco d5">⭐</span>
+  <span class="deco d6">💫</span>
+
 <div class="container" id="app">
 
   <!-- 登录 -->
   <div v-if="!authed" class="card login-box">
-    <h2>🔐 管理后台登录</h2>
+    <div class="login-kaomoji">🎀( ˙ᵕ˙ )🔐</div>
+    <h2>夜瑗yeizny 管理后台登录</h2>
     <label>密码</label>
     <input type="password" v-model="password" @keyup.enter="login" placeholder="请输入管理密码" />
     <div class="actions">
@@ -94,7 +172,7 @@
   <!-- 面板 -->
   <template v-else>
     <header>
-      <h1>🔗 夜瑗yeizny短链管理后台</h1>
+      <h1>🎀 夜瑗yeizny短链管理后台</h1>
       <div class="head-right">
         <div class="db-status" :class="status.connected ? 'on' : 'off'">
           <span class="dot"></span>
@@ -116,10 +194,10 @@
       <table>
         <thead><tr><th>路径</th><th>类型</th><th>目标 / 选项</th><th style="width:110px">操作</th></tr></thead>
         <tbody>
-          <tr v-if="!links.length"><td colspan="4" class="empty">{{ loading ? '加载中…' : 'links 表为空，下方添加第一条' }}</td></tr>
+          <tr v-if="!links.length"><td colspan="4" class="empty">{{ loading ? '加载中…' : 'links 表为空，下方添加第一条 ✧' }}</td></tr>
           <tr v-for="l in links" :key="l.path">
             <td class="path">{{ l.path }}</td>
-            <td><span class="badge" :class="l.type">{{ l.type === 'choice' ? '选择' : '跳转' }}</span></td>
+            <td><span class="badge" :class="l.type">{{ l.type === 'choice' ? '✨ 选择' : '🚀 跳转' }}</span></td>
             <td class="target">{{ summary(l) }}</td>
             <td>
               <button class="edit" @click="fillForm(l)">编辑</button>
@@ -176,7 +254,7 @@
       <div class="actions" style="margin:0 0 .8rem">
         <button type="button" class="secondary" @click="loadLogs">刷新</button>
         <button type="button" class="secondary" @click="logs = []">清空显示</button>
-        <label style="margin:0;display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:#666">
+        <label style="margin:0;display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:#9d8bb0">
           <input type="checkbox" v-model="autoLogs" style="width:auto" /> 自动刷新（5s）
         </label>
       </div>
@@ -191,7 +269,7 @@
     </div>
 
     <footer>
-      🔗 夜瑗yeizny短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1<br />
+      🌸 夜瑗yeizny短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1 🌸<br />
       数据实时生效 · 建议叠加 Cloudflare Access 加强防护
     </footer>
   </template>
