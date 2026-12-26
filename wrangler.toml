@@ -1,0 +1,10 @@
+# Cloudflare Pages 配置（wrangler pages 命令会读取本文件）
+name = "cfpagesduanlian"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+# D1 绑定：Functions 中通过 env.DB 访问
+[[d1_databases]]
+binding = "DB"
+database_name = "cfpagesduanlian-db"
+database_id = "16e6eb20-dcc0-4f8d-acf9-f3b4e4234e5b"

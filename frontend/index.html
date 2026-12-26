@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickLink 短链</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8f9fa; color: #333; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 3rem 1.25rem; }
+    .center { text-align: center; }
+    h1 { font-size: 1.8rem; color: #222; margin-bottom: .5rem; }
+    .subtitle { color: #888; font-size: .95rem; margin-bottom: 2rem; }
+    .card {
+      background: #fff; border-radius: .75rem; padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06); display: flex; align-items: center; gap: 1rem;
+      text-decoration: none; color: #333; border: 2px solid transparent; transition: all .2s ease;
+    }
+    a.card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); border-color: #333; }
+    .path {
+      min-width: 100px; padding: .35rem .7rem; background: #333; color: #fff;
+      border-radius: .4rem; font-size: .85rem; text-align: center; font-family: Consolas, monospace;
+    }
+    .target { flex: 1; color: #666; font-size: .9rem; word-break: break-all; }
+    .badge { padding: .15rem .55rem; border-radius: .3rem; font-size: .75rem; font-weight: 500; }
+    .badge.redirect { background: #f0f0f0; color: #555; }
+    .badge.choice { background: #e3f2fd; color: #1976d2; }
+    .option-card {
+      display: block; padding: 1.4rem; margin-bottom: 1rem; background: #fff;
+      border-radius: .75rem; box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      text-decoration: none; color: #333; border: 2px solid transparent; transition: all .2s ease;
+    }
+    .option-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); border-color: #333; }
+    .option-label { font-size: 1.15rem; font-weight: 600; margin-bottom: .35rem; }
+    .option-desc { font-size: .88rem; color: #888; }
+    .big { font-size: 4.5rem; font-weight: 700; line-height: 1; }
+    .big.warn { color: #e74c3c; }
+    .spinner {
+      width: 42px; height: 42px; margin: 0 auto 1.2rem; border-radius: 50%;
+      border: 4px solid #e5e5e5; border-top-color: #333; animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .link-btn {
+      display: inline-block; margin-top: 1rem; padding: .6rem 1.4rem; background: #333; color: #fff;
+      border-radius: .5rem; text-decoration: none; font-size: .9rem;
+    }
+    code { background: #f0f0f0; padding: .1em .4em; border-radius: 4px; font-size: .85em; }
+    footer {
+      text-align: center; color: #999; font-size: .82rem; padding: 1.5rem 1rem; line-height: 1.8;
+    }
+    footer a { color: #666; text-decoration: none; }
+    footer a:hover { color: #333; }
+  </style>
+</head>
+<body>
+<main id="app">
+
+  <!-- 加载中 -->
+  <div v-if="view === 'loading'" class="center">
+    <div class="spinner"></div>
+    <p class="subtitle" style="margin:0">查询 D1 短链…</p>
+  </div>
+
+  <!-- 主页面（无参数访问） -->
+  <div v-else-if="view === 'home'">
+    <h1>🔗 QuickLink</h1>
+    <p class="subtitle">共 {{ links.length }} 个短链 · 数据来自 Cloudflare D1</p>
+    <a v-for="l in links" :key="l.path" :href="l.path" class="card">
+      <span class="path">{{ l.path }}</span>
+      <span class="target">{{ describe(l) }}</span>
+      <span class="badge" :class="l.type">{{ l.type === 'choice' ? '选择' : '跳转' }}</span>
+    </a>
+    <p v-if="!links.length" class="subtitle">暂无短链，去管理后台添加吧。</p>
+  </div>
+
+  <!-- 自动跳转中 -->
+  <div v-else-if="view === 'redirect'" class="center">
+    <div class="spinner"></div>
+    <p>正在跳转到 <a :href="target">{{ target }}</a></p>
+    <p class="subtitle" style="margin-top:.8rem">控制台已输出查询结果（F12 查看）</p>
+  </div>
+
+  <!-- 选择页面 -->
+  <div v-else-if="view === 'choice'">
+    <div class="center"><h1>{{ choice.title }}</h1></div>
+    <p class="subtitle">&nbsp;</p>
+    <a v-for="(o, i) in choice.options" :key="i" :href="o.url" class="option-card">
+      <div class="option-label">{{ o.label }}</div>
+      <div class="option-desc">{{ o.description }}</div>
+    </a>
+    <div class="center"><a href="/" class="link-btn">← 回到首页</a></div>
+  </div>
+
+  <!-- 404 -->
+  <div v-else-if="view === '404'" class="center">
+    <div class="big warn">404</div>
+    <h1 style="margin:1rem 0 .5rem">短链不存在</h1>
+    <p class="subtitle">路径 <code>{{ path }}</code> 在 D1 中没有对应的跳转目标。</p>
+    <a href="/" class="link-btn">回到首页 →</a>
+  </div>
+
+  <!-- 查询失败 -->
+  <div v-else class="center">
+    <div class="big warn">!</div>
+    <h1 style="margin:1rem 0 .5rem">D1 查询失败</h1>
+    <p class="subtitle">{{ error }}</p>
+    <a href="/" class="link-btn">重试 / 回首页</a>
+  </div>
+
+  <footer>
+    ⚡ Powered by Cloudflare Pages + D1 · Vue 3<br />
+    <a href="/">首页</a> · 运行时查询短链目标，自动跳转
+  </footer>
+</main>
+
+<script>
+(function () {
+  var createApp = Vue.createApp, ref = Vue.ref, onMounted = Vue.onMounted;
+
+  createApp({
+    setup: function () {
+      var path = decodeURIComponent(location.pathname);
+      var view = ref('loading');
+      var links = ref([]);
+      var target = ref('');
+      var choice = ref({ title: '', options: [] });
+      var error = ref('');
+
+      // 运行时查询 D1（经 Pages Function 代理，浏览器无法直连 D1 REST API：CORS 限制）
+      function apiQuery(p) {
+        return fetch('/api/resolve?path=' + encodeURIComponent(p || ''))
+          .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
+      }
+
+      function describe(l) {
+        if (l.type === 'choice') {
+          var opts = [];
+          try { opts = JSON.parse(l.target || '[]'); } catch (e) {}
+          return (l.title || '选择') + ' → ' + opts.map(function (o) { return o.label; }).join('、');
+        }
+        return l.target;
+      }
+
+      // 1. 无参数访问：主页面
+      function loadHome() {
+        apiQuery('').then(function (res) {
+          if (!res.data || res.data.ok !== true) throw new Error((res.data && res.data.error) || 'HTTP ' + res.status);
+          links.value = (res.data.links || []).filter(function (l) { return l.path !== '/'; });
+          view.value = 'home';
+        }).catch(function (e) {
+          console.error('[QuickLink] D1 查询失败:', e);
+          error.value = '无法连接 D1：' + e.message;
+          view.value = 'error';
+        });
+      }
+
+      // 2. 有参数访问：查询跳转地址 -> 控制台输出 -> 自动跳转
+      function resolve() {
+        apiQuery(path).then(function (res) {
+          if (!res.data || res.data.ok !== true) { view.value = '404'; return; }
+          var link = res.data.link;
+          console.log('[QuickLink] 路径 ' + path + ' 查询 D1 结果:', link);
+          if (link.type === 'choice') {
+            var opts = [];
+            try { opts = JSON.parse(link.target || '[]'); } catch (e) {}
+            choice.value = { title: link.title || '选择', options: opts };
+            console.log('[QuickLink] 选择页面配置:', choice.value);
+            view.value = 'choice';
+          } else {
+            target.value = link.target;
+            console.log('[QuickLink] 自动跳转 -> ' + link.target);
+            view.value = 'redirect';
+            setTimeout(function () { location.replace(link.target); }, 300);
+          }
+        }).catch(function (e) {
+          console.error('[QuickLink] D1 查询失败:', e);
+          error.value = '无法连接 D1：' + e.message;
+          view.value = 'error';
+        });
+      }
+
+      onMounted(function () {
+        if (path === '/' || path === '') loadHome(); else resolve();
+      });
+
+      return { view: view, path: path, links: links, target: target, choice: choice, error: error, describe: describe };
+    }
+  }).mount('#app');
+})();
+</script>
+</body>
+</html>
