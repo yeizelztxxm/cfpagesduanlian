@@ -7,87 +7,176 @@
   <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f8f9fa; color: #333; min-height: 100vh;
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: #5b4a6b;
+      min-height: 100vh;
       display: flex; flex-direction: column;
+      background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 45%, #e0f2fe 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
     }
-    main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 3rem 1.25rem; }
+
+    /* ===== 漂浮装饰(樱花/星星/云朵) ===== */
+    .deco { position: fixed; z-index: 0; pointer-events: none; user-select: none;
+      filter: drop-shadow(0 4px 10px rgba(244,114,182,.25)); animation: float 7s ease-in-out infinite; }
+    .deco.d1 { top: 8%;  left: 6%;  font-size: 2rem;   animation-delay: 0s; }
+    .deco.d2 { top: 16%; right: 9%; font-size: 1.6rem; animation-delay: 1.2s; }
+    .deco.d3 { top: 55%; left: 4%;  font-size: 1.4rem; animation-delay: 2.4s; }
+    .deco.d4 { bottom: 18%; right: 6%; font-size: 2.2rem; animation-delay: .6s; }
+    .deco.d5 { top: 38%; right: 16%; font-size: 1.1rem; animation-delay: 3s; }
+    .deco.d6 { bottom: 30%; left: 12%; font-size: 1.2rem; animation-delay: 1.8s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%      { transform: translateY(-16px) rotate(6deg); }
+    }
+
+    /* ===== 极光光斑 ===== */
+    body::before, body::after {
+      content: ""; position: fixed; z-index: 0; border-radius: 50%;
+      filter: blur(90px); opacity: .5; pointer-events: none;
+    }
+    body::before { width: 420px; height: 420px; top: -120px; right: -100px;
+      background: radial-gradient(circle, #f9a8d4, transparent 70%); }
+    body::after  { width: 380px; height: 380px; bottom: -120px; left: -100px;
+      background: radial-gradient(circle, #a5b4fc, transparent 70%); }
+
+    main { position: relative; z-index: 1; flex: 1; width: 100%; max-width: 640px;
+      margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
     .center { text-align: center; }
-    h1 { font-size: 1.8rem; color: #222; margin-bottom: .5rem; }
-    .subtitle { color: #888; font-size: .95rem; margin-bottom: 2rem; }
+
+    /* ===== 渐变标题 ===== */
+    h1 {
+      font-size: 2rem; font-weight: 800; margin-bottom: .5rem; letter-spacing: .02em;
+      background: linear-gradient(90deg, #ec4899, #a855f7, #60a5fa);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .subtitle { color: #9d8bb0; font-size: .95rem; margin-bottom: 2rem; }
+
+    /* ===== 玻璃卡片 ===== */
     .card {
-      background: #fff; border-radius: .75rem; padding: 1.25rem 1.5rem; margin-bottom: 1rem;
-      box-shadow: 0 2px 12px rgba(0,0,0,.06); display: flex; align-items: center; gap: 1rem;
-      text-decoration: none; color: #333; border: 2px solid transparent; transition: all .2s ease;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 1.25rem; padding: 1.15rem 1.4rem; margin-bottom: 1rem;
+      box-shadow: 0 8px 24px rgba(236,72,153,.10);
+      display: flex; align-items: center; gap: 1rem;
+      text-decoration: none; color: #5b4a6b; transition: all .25s ease;
     }
-    a.card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); border-color: #333; }
+    a.card:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 14px 32px rgba(168,85,247,.18);
+      border-color: #f0abfc;
+      background: rgba(255,255,255,.9);
+    }
     .path {
-      min-width: 100px; padding: .35rem .7rem; background: #333; color: #fff;
-      border-radius: .4rem; font-size: .85rem; text-align: center; font-family: Consolas, monospace;
+      min-width: 104px; padding: .4rem .75rem;
+      background: linear-gradient(120deg, #f472b6, #a855f7);
+      color: #fff; border-radius: 999px; font-size: .85rem; text-align: center;
+      font-family: Consolas, monospace; box-shadow: 0 4px 12px rgba(244,114,182,.35);
     }
-    .target { flex: 1; color: #666; font-size: .9rem; word-break: break-all; }
-    .badge { padding: .15rem .55rem; border-radius: .3rem; font-size: .75rem; font-weight: 500; }
-    .badge.redirect { background: #f0f0f0; color: #555; }
-    .badge.choice { background: #e3f2fd; color: #1976d2; }
+    .target { flex: 1; color: #7a6a8a; font-size: .9rem; word-break: break-all; }
+
+    .badge { padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+    .badge.redirect { background: #dbeafe; color: #3b82f6; }
+    .badge.choice   { background: #fce7f3; color: #ec4899; }
+
+    /* ===== 选择页 ===== */
     .option-card {
-      display: block; padding: 1.4rem; margin-bottom: 1rem; background: #fff;
-      border-radius: .75rem; box-shadow: 0 2px 12px rgba(0,0,0,.06);
-      text-decoration: none; color: #333; border: 2px solid transparent; transition: all .2s ease;
+      display: block; padding: 1.3rem 1.5rem; margin-bottom: 1rem;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.9); border-radius: 1.25rem;
+      box-shadow: 0 8px 24px rgba(236,72,153,.10);
+      text-decoration: none; color: #5b4a6b; transition: all .25s ease;
     }
-    .option-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); border-color: #333; }
-    .option-label { font-size: 1.15rem; font-weight: 600; margin-bottom: .35rem; }
-    .option-desc { font-size: .88rem; color: #888; }
-    .big { font-size: 4.5rem; font-weight: 700; line-height: 1; }
-    .big.warn { color: #e74c3c; }
+    .option-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 14px 32px rgba(168,85,247,.18); border-color: #f0abfc;
+    }
+    .option-label { font-size: 1.15rem; font-weight: 700; margin-bottom: .35rem; color: #6d28d9; }
+    .option-label::before { content: "✦ "; color: #f472b6; }
+    .option-desc { font-size: .88rem; color: #9d8bb0; }
+
+    /* ===== 状态页 ===== */
+    .big { font-size: 4rem; font-weight: 800; line-height: 1.2;
+      background: linear-gradient(120deg, #f472b6, #a855f7);
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .kaomoji { font-size: 1.6rem; color: #c084fc; margin-bottom: .8rem; }
+
     .spinner {
-      width: 42px; height: 42px; margin: 0 auto 1.2rem; border-radius: 50%;
-      border: 4px solid #e5e5e5; border-top-color: #333; animation: spin .8s linear infinite;
+      width: 54px; height: 54px; margin: 0 auto 1.4rem; position: relative;
+    }
+    .spinner::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      border: 4px solid rgba(244,114,182,.18); border-top-color: #ec4899; border-right-color: #a855f7;
+      animation: spin .9s linear infinite;
+    }
+    .spinner::after {
+      content: "🌸"; position: absolute; inset: 0; display: flex;
+      align-items: center; justify-content: center; font-size: 1.3rem;
+      animation: pulse 1.4s ease-in-out infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+
     .link-btn {
-      display: inline-block; margin-top: 1rem; padding: .6rem 1.4rem; background: #333; color: #fff;
-      border-radius: .5rem; text-decoration: none; font-size: .9rem;
+      display: inline-block; margin-top: 1rem; padding: .65rem 1.6rem;
+      background: linear-gradient(120deg, #f472b6, #a855f7); color: #fff;
+      border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(236,72,153,.35); transition: all .25s ease;
     }
-    code { background: #f0f0f0; padding: .1em .4em; border-radius: 4px; font-size: .85em; }
-    footer {
-      text-align: center; color: #999; font-size: .82rem; padding: 1.5rem 1rem; line-height: 1.8;
-    }
-    footer a { color: #666; text-decoration: none; }
-    footer a:hover { color: #333; }
+    .link-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(168,85,247,.4); }
+
+    code { background: rgba(244,114,182,.12); color: #db2777; padding: .12em .5em; border-radius: 6px; font-size: .85em; }
+    a { color: #a855f7; text-decoration: none; }
+    a:hover { color: #ec4899; }
+
+    footer { position: relative; z-index: 1; text-align: center; color: #b39cc4;
+      font-size: .82rem; padding: 1.5rem 1rem 2rem; line-height: 1.9; }
+    footer .divider { color: #f0abfc; }
   </style>
 </head>
 <body>
+  <!-- 漂浮装饰 -->
+  <span class="deco d1">🌸</span>
+  <span class="deco d2">✨</span>
+  <span class="deco d3">☁️</span>
+  <span class="deco d4">🎀</span>
+  <span class="deco d5">⭐</span>
+  <span class="deco d6">💫</span>
+
 <main id="app">
 
   <!-- 加载中 -->
   <div v-if="view === 'loading'" class="center">
     <div class="spinner"></div>
-    <p class="subtitle" style="margin:0">查询 夜瑗yeizny 短链…</p>
+    <p class="subtitle" style="margin:0">正在查询 夜瑗yeizny 短链…</p>
   </div>
 
   <!-- 主页面（无参数访问） -->
   <div v-else-if="view === 'home'">
-    <h1>🔗 夜瑗yeizny 短链</h1>
+    <h1>🎀 夜瑗yeizny 短链</h1>
     <p class="subtitle">共 {{ links.length }} 个短链</p>
     <a v-for="l in links" :key="l.path" :href="l.path" class="card">
       <span class="path">{{ l.path }}</span>
       <span class="target">{{ describe(l) }}</span>
-      <span class="badge" :class="l.type">{{ l.type === 'choice' ? '选择' : '跳转' }}</span>
+      <span class="badge" :class="l.type">{{ l.type === 'choice' ? '✨ 选择' : '🚀 跳转' }}</span>
     </a>
-    <p v-if="!links.length" class="subtitle">暂无短链，去管理后台添加吧。</p>
+    <p v-if="!links.length" class="subtitle">(｡•́︿•̀｡) 暂无短链，去管理后台添加吧～</p>
   </div>
 
   <!-- 自动跳转中 -->
   <div v-else-if="view === 'redirect'" class="center">
     <div class="spinner"></div>
-    <p>正在跳转到 <a :href="target">{{ target }}</a></p>
-    <p class="subtitle" style="margin-top:.8rem">控制台已输出查询结果（F12 查看）</p>
+    <p>正在传送至 <a :href="target">{{ target }}</a></p>
+    <p class="subtitle" style="margin-top:.8rem">✦ 控制台已输出查询结果（F12 查看）</p>
   </div>
 
   <!-- 选择页面 -->
   <div v-else-if="view === 'choice'">
-    <div class="center"><h1>{{ choice.title }}</h1></div>
+    <div class="center"><h1>✨ {{ choice.title }}</h1></div>
     <p class="subtitle">&nbsp;</p>
     <a v-for="(o, i) in choice.options" :key="i" :href="o.url" class="option-card">
       <div class="option-label">{{ o.label }}</div>
@@ -98,23 +187,25 @@
 
   <!-- 404 -->
   <div v-else-if="view === '404'" class="center">
-    <div class="big warn">404</div>
-    <h1 style="margin:1rem 0 .5rem">短链不存在</h1>
-    <p class="subtitle">路径 <code>{{ path }}</code> 在 夜瑗yeizny 中没有对应的跳转目标。</p>
+    <div class="big">404</div>
+    <p class="kaomoji">Σ(っ °Д °;)っ</p>
+    <h1>短链不存在</h1>
+    <p class="subtitle">路径 <code>{{ path }}</code> 在 夜瑗yeizny 中没有对应的跳转目标…</p>
     <a href="/" class="link-btn">回到首页 →</a>
   </div>
 
   <!-- 查询失败 -->
   <div v-else class="center">
-    <div class="big warn">!</div>
-    <h1 style="margin:1rem 0 .5rem">夜瑗yeizny 查询失败</h1>
+    <div class="big">!</div>
+    <p class="kaomoji">(╥﹏╥)</p>
+    <h1>夜瑗yeizny 查询失败</h1>
     <p class="subtitle">{{ error }}</p>
     <a href="/" class="link-btn">重试 / 回首页</a>
   </div>
 
   <footer>
-    🔗 夜瑗yeizny短链管理后台<br />
-    <a href="/">首页</a> · 运行时查询短链目标，自动跳转
+    🌸 夜瑗yeizny短链 🌸<br />
+    运行时查询短链目标 <span class="divider">·</span> 自动跳转 <span class="divider">·</span>
   </footer>
 </main>
 
@@ -153,8 +244,8 @@
           links.value = (res.data.links || []).filter(function (l) { return l.path !== '/'; });
           view.value = 'home';
         }).catch(function (e) {
-          console.error('[夜瑗yeizny] D1 查询失败:', e);
-          error.value = '无法连接 D1：' + e.message;
+          console.error('[夜瑗yeizny] 查询失败:', e);
+          error.value = '无法连接：' + e.message;
           view.value = 'error';
         });
       }
@@ -164,7 +255,7 @@
         apiQuery(path).then(function (res) {
           if (!res.data || res.data.ok !== true) { view.value = '404'; return; }
           var link = res.data.link;
-          console.log('[夜瑗yeizny] 路径 ' + path + ' 查询 D1 结果:', link);
+          console.log('[夜瑗yeizny] 路径 ' + path + ' 查询 结果:', link);
           if (link.type === 'choice') {
             var opts = [];
             try { opts = JSON.parse(link.target || '[]'); } catch (e) {}
@@ -178,8 +269,8 @@
             setTimeout(function () { location.replace(link.target); }, 300);
           }
         }).catch(function (e) {
-          console.error('[夜瑗yeizny] D1 查询失败:', e);
-          error.value = '无法连接 D1：' + e.message;
+          console.error('[夜瑗yeizny] 查询失败:', e);
+          error.value = '无法连接：' + e.message;
           view.value = 'error';
         });
       }
@@ -192,6 +283,9 @@
     }
   }).mount('#app');
 })();
+</script>
+<script>
+  console.log('[夜瑗yeizny] 后台地址: /admin');
 </script>
 </body>
 </html>
