@@ -83,14 +83,18 @@ export async function onRequestPost(context) {
 }
 
 export async function onRequestDelete(context) {
-  const { url, env } = context;
-  const p = url.searchParams.get('path');
+  const { request, env } = context;
+
+  if (!env.DB) return json({ error: 'Pages 项目未绑定 D1（变量名需为 DB）' }, 500);
+
+  // 用 request.url 解析，避免依赖 context.url 的运行时差异
+  const p = new URL(request.url).searchParams.get('path');
   if (!p) return json({ error: '缺少 path 参数' }, 400);
   try {
     await env.DB.prepare('DELETE FROM links WHERE path = ?1').bind(p).run();
     await writeLog(env, 'info', `删除短链 ${p}`);
     return json({ ok: true });
   } catch (err) {
-    return json({ error: String((err && err.message) || err) }, 500);
+    return json({ error: 'DELETE 失败: ' + String((err && err.message) || err) }, 500);
   }
 }
