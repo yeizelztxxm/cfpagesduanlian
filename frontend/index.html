@@ -167,13 +167,6 @@
     <p v-if="!links.length" class="subtitle">(｡•́︿•̀｡) 暂无短链，去管理后台添加吧～</p>
   </div>
 
-  <!-- 自动跳转中 -->
-  <div v-else-if="view === 'redirect'" class="center">
-    <div class="spinner"></div>
-    <p>正在传送至 <a :href="target">隐私保护</a></p>
-    <p class="subtitle" style="margin-top:.8rem">✦ 控制台已输出查询结果（F12 查看）</p>
-  </div>
-
   <!-- 选择页面 -->
   <div v-else-if="view === 'choice'">
     <div class="center"><h1>✨ {{ choice.title }}</h1></div>
@@ -204,8 +197,7 @@
   </div>
 
   <footer>
-    🌸 夜瑗yeizny短链 🌸<br />
-    运行时查询短链目标 <span class="divider">·</span> 自动跳转 <span class="divider">·</span>
+    版本 {{ version || 'Error' }}
   </footer>
 </main>
 
@@ -218,9 +210,20 @@
       var path = decodeURIComponent(location.pathname);
       var view = ref('loading');
       var links = ref([]);
-      var target = ref('');
       var choice = ref({ title: '', options: [] });
       var error = ref('');
+      var version = ref('…');
+
+      // 读取版本号（JSON 不能用 import() 加载，必须 fetch；绝对路径避免 SPA 深层路由解析错误）
+      fetch('/admin-version.json').then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        version.value = d.version || 'Error';
+      }).catch(function (e) {
+        console.error('[夜瑗yeizny] 读取版本号失败:', e);
+        version.value = 'Error';
+      });
 
       // 运行时查询 D1（经 Pages Function 代理，浏览器无法直连 D1 REST API：CORS 限制）
       function apiQuery(p) {
@@ -263,10 +266,8 @@
             console.log('[夜瑗yeizny] 选择页面配置:', choice.value);
             view.value = 'choice';
           } else {
-            target.value = link.target;
             console.log('[夜瑗yeizny] 自动跳转 -> ' + link.target);
-            view.value = 'redirect';
-            setTimeout(function () { location.replace(link.target); }, 300);
+            location.replace(link.target);
           }
         }).catch(function (e) {
           console.error('[夜瑗yeizny] 查询失败:', e);
@@ -279,7 +280,7 @@
         if (path === '/' || path === '') loadHome(); else resolve();
       });
 
-      return { view: view, path: path, links: links, target: target, choice: choice, error: error, describe: describe };
+      return { view: view, path: path, links: links, choice: choice, error: error, describe: describe, version: version };
     }
   }).mount('#app');
 })();

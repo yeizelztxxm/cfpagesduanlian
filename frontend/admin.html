@@ -172,7 +172,7 @@
   <!-- 面板 -->
   <template v-else>
     <header>
-      <h1>🎀 夜瑗yeizny短链管理后台</h1>
+      <h1>🎀 夜瑗yeizny短链管理后台{{ version || 'Error' }}</h1>
       <div class="head-right">
         <div class="db-status" :class="status.connected ? 'on' : 'off'">
           <span class="dot"></span>
@@ -267,11 +267,6 @@
         </div>
       </div>
     </div>
-
-    <footer>
-      🌸 夜瑗yeizny短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1 🌸<br />
-      数据实时生效 · 建议叠加 Cloudflare Access 加强防护
-    </footer>
   </template>
 </div>
 
@@ -294,6 +289,18 @@
       var form = reactive({ path: '', type: 'redirect', target: '', title: '', options: [] });
       var editingPath = ref(null);
       var msg = reactive({ text: '', ok: false, show: false });
+      var version = ref('');
+
+      // 读取版本号（JSON 不能用 import() 加载，必须 fetch）
+      fetch('/admin-version.json').then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        version.value = d.version || 'Error';
+      }).catch(function (e) {
+        console.error('[夜瑗yeizny] 读取版本号失败:', e);
+        version.value = 'Error';
+      });
 
       function api(url, opts) {
         return fetch(url, opts).then(function (r) {
@@ -439,7 +446,7 @@
       return {
         authed: authed, password: password, loginError: loginError, logging: logging,
         links: links, loading: loading, status: status, logs: logs, autoLogs: autoLogs,
-        form: form, editingPath: editingPath, msg: msg,
+        form: form, editingPath: editingPath, msg: msg, version: version,
         login: login, logout: logout, summary: summary, loadLogs: loadLogs,
         fillForm: fillForm, resetForm: resetForm, addOption: addOption, removeOption: removeOption,
         save: save, del: del,
