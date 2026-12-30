@@ -8,157 +8,178 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --pink: #ff7ac3;
+      --violet: #a78bfa;
+      --cyan: #67e8f9;
+      --text: #e6e0f5;
+      --muted: #9b8fc0;
+    }
+
     body {
       font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-      color: #5b4a6b;
+      color: var(--text);
       min-height: 100vh;
       display: flex; flex-direction: column;
-      background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 45%, #e0f2fe 100%);
+      background: linear-gradient(160deg, #0f0c29 0%, #241b4d 45%, #12102e 100%);
       background-attachment: fixed;
       overflow-x: hidden;
     }
 
-    /* ===== 漂浮装饰(樱花/星星/云朵) ===== */
-    .deco { position: fixed; z-index: 0; pointer-events: none; user-select: none;
-      filter: drop-shadow(0 4px 10px rgba(244,114,182,.25)); animation: float 7s ease-in-out infinite; }
-    .deco.d1 { top: 8%;  left: 6%;  font-size: 2rem;   animation-delay: 0s; }
-    .deco.d2 { top: 16%; right: 9%; font-size: 1.6rem; animation-delay: 1.2s; }
-    .deco.d3 { top: 55%; left: 4%;  font-size: 1.4rem; animation-delay: 2.4s; }
-    .deco.d4 { bottom: 18%; right: 6%; font-size: 2.2rem; animation-delay: .6s; }
-    .deco.d5 { top: 38%; right: 16%; font-size: 1.1rem; animation-delay: 3s; }
-    .deco.d6 { bottom: 30%; left: 12%; font-size: 1.2rem; animation-delay: 1.8s; }
-    @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(-4deg); }
-      50%      { transform: translateY(-16px) rotate(6deg); }
+    /* ===== 星空 ===== */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.9), transparent 60%),
+        radial-gradient(1px 1px at 34% 8%, rgba(255,255,255,.7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 58% 30%, rgba(167,139,250,.9), transparent 60%),
+        radial-gradient(1px 1px at 76% 12%, rgba(255,255,255,.8), transparent 60%),
+        radial-gradient(1.5px 1.5px at 90% 38%, rgba(103,232,249,.8), transparent 60%),
+        radial-gradient(1px 1px at 20% 62%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(1.5px 1.5px at 44% 80%, rgba(255,122,195,.7), transparent 60%),
+        radial-gradient(1px 1px at 68% 66%, rgba(255,255,255,.7), transparent 60%),
+        radial-gradient(1.5px 1.5px at 86% 84%, rgba(167,139,250,.7), transparent 60%);
+      animation: twinkle 4s ease-in-out infinite alternate;
     }
+    @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
 
     /* ===== 极光光斑 ===== */
-    body::before, body::after {
-      content: ""; position: fixed; z-index: 0; border-radius: 50%;
-      filter: blur(90px); opacity: .5; pointer-events: none;
-    }
-    body::before { width: 420px; height: 420px; top: -120px; right: -100px;
-      background: radial-gradient(circle, #f9a8d4, transparent 70%); }
-    body::after  { width: 380px; height: 380px; bottom: -120px; left: -100px;
-      background: radial-gradient(circle, #a5b4fc, transparent 70%); }
+    .aurora { position: fixed; z-index: 0; border-radius: 50%; filter: blur(100px); pointer-events: none; opacity: .35; }
+    .aurora.a1 { width: 460px; height: 460px; top: -140px; left: -120px;
+      background: radial-gradient(circle, #ff7ac3, transparent 70%); animation: drift 14s ease-in-out infinite alternate; }
+    .aurora.a2 { width: 420px; height: 420px; top: 20%; right: -160px;
+      background: radial-gradient(circle, #6d5dfc, transparent 70%); animation: drift 18s ease-in-out infinite alternate-reverse; }
+    .aurora.a3 { width: 380px; height: 380px; bottom: -160px; left: 30%;
+      background: radial-gradient(circle, #22d3ee, transparent 70%); opacity: .22; animation: drift 16s ease-in-out infinite alternate; }
+    @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.15); } }
 
-    main { position: relative; z-index: 1; flex: 1; width: 100%; max-width: 640px;
+    /* ===== 飘落樱花 ===== */
+    .petal { position: fixed; top: -6vh; z-index: 0; pointer-events: none; user-select: none;
+      opacity: .8; filter: drop-shadow(0 2px 6px rgba(255,122,195,.4)); animation: fall linear infinite; }
+    .petal.p1 { left: 8%;  font-size: 1.2rem; animation-duration: 13s; animation-delay: 0s; }
+    .petal.p2 { left: 26%; font-size: .9rem;  animation-duration: 17s; animation-delay: 3s; }
+    .petal.p3 { left: 48%; font-size: 1.4rem; animation-duration: 15s; animation-delay: 6s; }
+    .petal.p4 { left: 66%; font-size: 1rem;   animation-duration: 19s; animation-delay: 1.5s; }
+    .petal.p5 { left: 82%; font-size: 1.3rem; animation-duration: 14s; animation-delay: 8s; }
+    .petal.p6 { left: 93%; font-size: .8rem;  animation-duration: 21s; animation-delay: 4.5s; }
+    @keyframes fall {
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+      25%  { transform: translateY(26vh) translateX(3vw) rotate(90deg); }
+      50%  { transform: translateY(52vh) translateX(-2vw) rotate(180deg); }
+      75%  { transform: translateY(78vh) translateX(3vw) rotate(270deg); }
+      100% { transform: translateY(112vh) translateX(-1vw) rotate(360deg); }
+    }
+
+    main { position: relative; z-index: 1; flex: 1; width: 100%; max-width: 660px;
       margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
     .center { text-align: center; }
 
-    /* ===== 渐变标题 ===== */
+    /* ===== 霓虹渐变标题 ===== */
     h1 {
-      font-size: 2rem; font-weight: 800; margin-bottom: .5rem; letter-spacing: .02em;
-      background: linear-gradient(90deg, #ec4899, #a855f7, #60a5fa);
+      font-size: 2.1rem; font-weight: 900; letter-spacing: .04em; margin-bottom: .4rem;
+      background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan));
       -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255,122,195,.45));
     }
-    .subtitle { color: #9d8bb0; font-size: .95rem; margin-bottom: 2rem; }
+    .subtitle { color: var(--muted); font-size: .95rem; margin-bottom: 2rem; }
 
-    /* ===== 玻璃卡片 ===== */
+    /* ===== 暗色玻璃卡片 ===== */
     .card {
-      background: rgba(255,255,255,.72);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,.9);
+      position: relative; overflow: hidden;
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.12);
       border-radius: 1.25rem; padding: 1.15rem 1.4rem; margin-bottom: 1rem;
-      box-shadow: 0 8px 24px rgba(236,72,153,.10);
       display: flex; align-items: center; gap: 1rem;
-      text-decoration: none; color: #5b4a6b; transition: all .25s ease;
+      text-decoration: none; color: var(--text); transition: all .28s ease;
+    }
+    /* 悬停扫光 */
+    .card::after {
+      content: ""; position: absolute; top: 0; left: -80%; width: 55%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.14), transparent);
+      transform: skewX(-20deg); transition: left .5s ease; pointer-events: none;
     }
     a.card:hover {
-      transform: translateY(-4px) scale(1.015);
-      box-shadow: 0 14px 32px rgba(168,85,247,.18);
-      border-color: #f0abfc;
-      background: rgba(255,255,255,.9);
+      transform: translateY(-4px);
+      border-color: rgba(255,122,195,.6);
+      background: rgba(255,255,255,.1);
+      box-shadow: 0 10px 34px rgba(255,122,195,.22), 0 0 0 1px rgba(255,122,195,.25) inset;
     }
+    a.card:hover::after { left: 130%; }
     .path {
-      min-width: 104px; padding: .4rem .75rem;
-      background: linear-gradient(120deg, #f472b6, #a855f7);
+      min-width: 108px; padding: .42rem .8rem;
+      background: linear-gradient(120deg, var(--pink), var(--violet));
       color: #fff; border-radius: 999px; font-size: .85rem; text-align: center;
-      font-family: Consolas, monospace; box-shadow: 0 4px 12px rgba(244,114,182,.35);
+      font-family: Consolas, monospace; box-shadow: 0 4px 16px rgba(255,122,195,.45);
     }
-    .target { flex: 1; color: #7a6a8a; font-size: .9rem; word-break: break-all; }
+    .target { flex: 1; color: var(--muted); font-size: .9rem; word-break: break-all; }
 
-    .badge { padding: .2rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
-    .badge.redirect { background: #dbeafe; color: #3b82f6; }
-    .badge.choice   { background: #fce7f3; color: #ec4899; }
+    .badge { padding: .22rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+    .badge.redirect { background: rgba(103,232,249,.14); color: var(--cyan); border: 1px solid rgba(103,232,249,.35); }
+    .badge.choice   { background: rgba(255,122,195,.14); color: var(--pink); border: 1px solid rgba(255,122,195,.35); }
 
     /* ===== 选择页 ===== */
     .option-card {
-      display: block; padding: 1.3rem 1.5rem; margin-bottom: 1rem;
-      background: rgba(255,255,255,.72);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,.9); border-radius: 1.25rem;
-      box-shadow: 0 8px 24px rgba(236,72,153,.10);
-      text-decoration: none; color: #5b4a6b; transition: all .25s ease;
+      position: relative; overflow: hidden; display: block; padding: 1.3rem 1.5rem; margin-bottom: 1rem;
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.12); border-radius: 1.25rem;
+      text-decoration: none; color: var(--text); transition: all .28s ease;
     }
     .option-card:hover {
-      transform: translateY(-4px) scale(1.015);
-      box-shadow: 0 14px 32px rgba(168,85,247,.18); border-color: #f0abfc;
+      transform: translateY(-4px);
+      border-color: rgba(167,139,250,.6);
+      background: rgba(255,255,255,.1);
+      box-shadow: 0 10px 34px rgba(167,139,250,.25);
     }
-    .option-label { font-size: 1.15rem; font-weight: 700; margin-bottom: .35rem; color: #6d28d9; }
-    .option-label::before { content: "✦ "; color: #f472b6; }
-    .option-desc { font-size: .88rem; color: #9d8bb0; }
+    .option-label { font-size: 1.15rem; font-weight: 700; margin-bottom: .35rem; color: #fff; }
+    .option-label::before { content: "✦ "; color: var(--pink); }
+    .option-desc { font-size: .88rem; color: var(--muted); }
 
     /* ===== 状态页 ===== */
-    .big { font-size: 4rem; font-weight: 800; line-height: 1.2;
-      background: linear-gradient(120deg, #f472b6, #a855f7);
-      -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .kaomoji { font-size: 1.6rem; color: #c084fc; margin-bottom: .8rem; }
-
-    .spinner {
-      width: 54px; height: 54px; margin: 0 auto 1.4rem; position: relative;
-    }
-    .spinner::before {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      border: 4px solid rgba(244,114,182,.18); border-top-color: #ec4899; border-right-color: #a855f7;
-      animation: spin .9s linear infinite;
-    }
-    .spinner::after {
-      content: "🌸"; position: absolute; inset: 0; display: flex;
-      align-items: center; justify-content: center; font-size: 1.3rem;
-      animation: pulse 1.4s ease-in-out infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+    .big { font-size: 4.2rem; font-weight: 900; line-height: 1.2;
+      background: linear-gradient(120deg, var(--pink), var(--violet));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255,122,195,.5)); }
+    .kaomoji { font-size: 1.6rem; color: var(--violet); margin-bottom: .8rem; }
 
     .link-btn {
-      display: inline-block; margin-top: 1rem; padding: .65rem 1.6rem;
-      background: linear-gradient(120deg, #f472b6, #a855f7); color: #fff;
-      border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 600;
-      box-shadow: 0 6px 18px rgba(236,72,153,.35); transition: all .25s ease;
+      display: inline-block; margin-top: 1rem; padding: .7rem 1.7rem; position: relative; overflow: hidden;
+      background: linear-gradient(120deg, var(--pink), var(--violet)); color: #fff;
+      border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(255,122,195,.4); transition: all .25s ease;
     }
-    .link-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(168,85,247,.4); }
+    .link-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(167,139,250,.5); }
 
-    code { background: rgba(244,114,182,.12); color: #db2777; padding: .12em .5em; border-radius: 6px; font-size: .85em; }
-    a { color: #a855f7; text-decoration: none; }
-    a:hover { color: #ec4899; }
+    code { background: rgba(255,122,195,.15); color: var(--pink); padding: .12em .5em; border-radius: 6px; font-size: .85em;
+      border: 1px solid rgba(255,122,195,.25); }
+    a { color: var(--violet); text-decoration: none; }
+    a:hover { color: var(--pink); }
 
-    footer { position: relative; z-index: 1; text-align: center; color: #b39cc4;
+    footer { position: relative; z-index: 1; text-align: center; color: #6f6395;
       font-size: .82rem; padding: 1.5rem 1rem 2rem; line-height: 1.9; }
-    footer .divider { color: #f0abfc; }
+    footer .divider { color: var(--pink); }
   </style>
 </head>
 <body>
-  <!-- 漂浮装饰 -->
-  <span class="deco d1">🌸</span>
-  <span class="deco d2">✨</span>
-  <span class="deco d3">☁️</span>
-  <span class="deco d4">🎀</span>
-  <span class="deco d5">⭐</span>
-  <span class="deco d6">💫</span>
+  <!-- 极光 -->
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+  <!-- 飘落樱花 -->
+  <span class="petal p1">🌸</span>
+  <span class="petal p2">🌸</span>
+  <span class="petal p3">🌸</span>
+  <span class="petal p4">🌸</span>
+  <span class="petal p5">🌸</span>
+  <span class="petal p6">🌸</span>
 
 <main id="app">
 
-  <!-- 加载中 -->
-  <div v-if="view === 'loading'" class="center">
-    <div class="spinner"></div>
-    <p class="subtitle" style="margin:0">正在查询 夜瑗yeizny 短链…</p>
-  </div>
-
   <!-- 主页面（无参数访问） -->
-  <div v-else-if="view === 'home'">
+  <div v-if="view === 'home'">
     <h1>🎀 夜瑗yeizny 短链</h1>
-    <p class="subtitle">共 {{ links.length }} 个短链</p>
+    <p class="subtitle">✦ 共 {{ links.length }} 个短链 ✦</p>
     <a v-for="l in links" :key="l.path" :href="l.path" class="card">
       <span class="path">{{ l.path }}</span>
       <span class="target">Go?</span>
@@ -188,7 +209,7 @@
   </div>
 
   <!-- 查询失败 -->
-  <div v-else class="center">
+  <div v-else-if="view === 'error'" class="center">
     <div class="big">!</div>
     <p class="kaomoji">(╥﹏╥)</p>
     <h1>夜瑗yeizny 查询失败</h1>
