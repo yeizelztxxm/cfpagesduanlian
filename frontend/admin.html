@@ -312,9 +312,9 @@
       </div>
     </div>
 
-    <footer>
-      🌸 夜瑗yeizny短链管理后台 · Vue 3 + Cloudflare Pages Functions 直连 D1 🌸<br />
-    </footer>
+  <footer>
+    本次更新日志：{{ versionLog || 'Null' }}
+  </footer>
   </template>
 </div>
 
@@ -338,6 +338,7 @@
       var editingPath = ref(null);
       var msg = reactive({ text: '', ok: false, show: false });
       var version = ref('…');
+      var versionLog = ref('…');
 
       // 读取版本号（JSON 不能用 import() 加载，必须 fetch；绝对路径避免 SPA 深层路由解析错误）
       fetch('/admin-version.json').then(function (r) {
@@ -345,9 +346,11 @@
         return r.json();
       }).then(function (d) {
         version.value = d.version || 'Error';
+        versionLog.value = d.versionLog || 'Null';
       }).catch(function (e) {
         console.error('[夜瑗yeizny] 读取版本号失败:', e);
         version.value = 'Error';
+        versionLog.value = 'Null';
       });
 
       function api(url, opts) {
@@ -497,7 +500,7 @@
         form: form, editingPath: editingPath, msg: msg, version: version,
         login: login, logout: logout, summary: summary, loadLogs: loadLogs,
         fillForm: fillForm, resetForm: resetForm, addOption: addOption, removeOption: removeOption,
-        save: save, del: del,
+        save: save, del: del, versionLog: versionLog,
       };
     }
   }).mount('#app');
