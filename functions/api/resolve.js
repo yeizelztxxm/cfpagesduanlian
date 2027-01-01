@@ -33,6 +33,20 @@ export async function onRequestGet(context) {
       .first();
 
     if (!row) return json({ ok: false, error: 'not found' }, 404);
+
+    // 记录访问统计（waitUntil 异步写入，不阻塞跳转响应）
+    const bj = new Date(Date.now() + 8 * 3600 * 1000);
+    const date = bj.toISOString().slice(0, 10);
+    const time = bj.toISOString().slice(0, 19).replace('T', ' ');
+    context.waitUntil(
+      env.DB.batch([
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS link_hits (path TEXT PRIMARY KEY, hits INTEGER NOT NULL DEFAULT 0, last_hit TEXT)'),
+        env.DB.prepare('CREATE TABLE IF NOT EXISTS link_daily (date TEXT NOT NULL, path TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (date, path))'),
+        env.DB.prepare('INSERT INTO link_hits (path, hits, last_hit) VALUES (?1, 1, ?2) ON CONFLICT(path) DO UPDATE SET hits = hits + 1, last_hit = ?2').bind(path, time),
+        env.DB.prepare('INSERT INTO link_daily (date, path, hits) VALUES (?1, ?2, 1) ON CONFLICT(date, path) DO UPDATE SET hits = hits + 1').bind(date, path),
+      ]).catch(() => {})
+    );
+
     return json({ ok: true, link: row });
   } catch (err) {
     return json({ ok: false, error: String((err && err.message) || err) }, 500);

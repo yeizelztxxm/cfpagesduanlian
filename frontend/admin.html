@@ -171,6 +171,24 @@
   .log-item.error .log-level { color: var(--pink); }
   .log-msg { word-break: break-all; color: var(--muted); }
 
+  /* ===== 访问统计 ===== */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; margin-bottom: 1.2rem; }
+  .stat-tile { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 1rem; padding: .9rem 1rem; text-align: center; transition: all .25s ease; }
+  .stat-tile:hover { border-color: rgba(255,122,195,.45); transform: translateY(-2px); }
+  .stat-num { font-size: 1.7rem; font-weight: 900;
+    background: linear-gradient(120deg, var(--pink), var(--violet));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat-label { font-size: .78rem; color: var(--muted); margin-top: .25rem; }
+  .chart { display: flex; align-items: flex-end; gap: .6rem; height: 130px; padding: .5rem .25rem 0; }
+  .bar-item { flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-end; height: 100%; gap: .25rem; }
+  .bar { width: 100%; max-width: 44px; min-height: 4px; border-radius: .5rem .5rem 0 0;
+    background: linear-gradient(180deg, var(--pink), var(--violet));
+    box-shadow: 0 0 12px rgba(255,122,195,.35); transition: height .4s ease; }
+  .bar-val { font-size: .72rem; color: var(--cyan); font-weight: 700; }
+  .bar-date { font-size: .7rem; color: #6f6395; }
+
   /* ===== 提示 / 登录 / 页脚 ===== */
   .tip {
     background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: var(--amber); font-size: .85rem;
@@ -231,6 +249,34 @@
     <div class="tip">
       💡 短链数据存于 Cloudflare D1，增删改<strong>即时生效</strong>，前端运行时查询，无需重新部署。
       修改本面板或 Functions 代码后 push 到 GitHub 才会触发 Pages 重新构建。
+    </div>
+
+    <div class="card">
+      <h2>访问统计</h2>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="stat-num">{{ stats.links }}</div><div class="stat-label">短链总数</div></div>
+        <div class="stat-tile"><div class="stat-num">{{ stats.totalHits }}</div><div class="stat-label">总访问量</div></div>
+        <div class="stat-tile"><div class="stat-num">{{ stats.todayHits }}</div><div class="stat-label">今日访问</div></div>
+        <div class="stat-tile"><div class="stat-num">{{ stats.activePaths }}</div><div class="stat-label">被访问过的短链</div></div>
+      </div>
+      <div class="chart" v-if="stats.daily.length">
+        <div class="bar-item" v-for="d in stats.daily" :key="d.date">
+          <span class="bar-val">{{ d.hits }}</span>
+          <div class="bar" :style="{ height: barHeight(d.hits) }" :title="d.date + ': ' + d.hits"></div>
+          <span class="bar-date">{{ d.date.slice(5) }}</span>
+        </div>
+      </div>
+      <p v-else class="empty">暂无访问记录，短链被查询后会自动累计</p>
+      <table v-if="stats.top.length" style="margin-top:1.2rem">
+        <thead><tr><th>路径</th><th style="width:100px">访问次数</th><th style="width:170px">最近访问</th></tr></thead>
+        <tbody>
+          <tr v-for="t in stats.top" :key="t.path">
+            <td class="path">{{ t.path }}</td>
+            <td>{{ t.hits }}</td>
+            <td class="target">{{ t.last_hit }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="card">
@@ -313,6 +359,8 @@
     </div>
 
   <footer>
+    版本：{{ version || 'Error' }}
+    <br>
     本次更新日志：{{ versionLog || 'Null' }}
   </footer>
   </template>
@@ -338,6 +386,13 @@
       var editingPath = ref(null);
       var msg = reactive({ text: '', ok: false, show: false });
       var version = ref('…');
+      var stats = reactive({ links: 0, totalHits: 0, activePaths: 0, todayHits: 0, daily: [], top: [] });
+
+      function barHeight(h) {
+        var max = 1;
+        for (var i = 0; i < stats.daily.length; i++) max = Math.max(max, stats.daily[i].hits);
+        return Math.max(4, Math.round((h / max) * 100)) + '%';
+      }
       var versionLog = ref('…');
 
       // 读取版本号（JSON 不能用 import() 加载，必须 fetch；绝对路径避免 SPA 深层路由解析错误）
@@ -432,6 +487,17 @@
         }).catch(function () {});
       }
 
+      function loadStats() {
+        return api(BASE + '/stats').then(function (d) {
+          stats.links = d.links || 0;
+          stats.totalHits = d.totalHits || 0;
+          stats.activePaths = d.activePaths || 0;
+          stats.todayHits = d.todayHits || 0;
+          stats.daily = d.daily || [];
+          stats.top = d.top || [];
+        }).catch(function () {});
+      }
+
       function fillForm(l) {
         editingPath.value = l.path;
         form.path = l.path;
@@ -479,7 +545,7 @@
         });
       }
 
-      function refreshAll() { load(); loadStatus(); loadLogs(); }
+      function refreshAll() { load(); loadStatus(); loadLogs(); loadStats(); }
 
       onMounted(function () {
         // 用 status 探测是否已有有效 Cookie（免重复登录）
@@ -491,13 +557,14 @@
           }
         });
         setInterval(function () { if (autoLogs.value && authed.value) loadLogs(); }, 5000);
-        setInterval(function () { if (authed.value) loadStatus(); }, 15000);
+        setInterval(function () { if (authed.value) { loadStatus(); loadStats(); } }, 15000);
       });
 
       return {
         authed: authed, password: password, loginError: loginError, logging: logging,
         links: links, loading: loading, status: status, logs: logs, autoLogs: autoLogs,
         form: form, editingPath: editingPath, msg: msg, version: version,
+        stats: stats, barHeight: barHeight,
         login: login, logout: logout, summary: summary, loadLogs: loadLogs,
         fillForm: fillForm, resetForm: resetForm, addOption: addOption, removeOption: removeOption,
         save: save, del: del, versionLog: versionLog,

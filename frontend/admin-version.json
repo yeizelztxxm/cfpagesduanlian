@@ -1,4 +1,4 @@
 {
-  "version": "V1.1.21",
-  "versionLog": "更新后台页脚显示版本日志"
+  "version": "V1.1.3",
+  "versionLog": "添加短链访问统计功能及管理后台统计页面"
 }
