@@ -21,53 +21,8 @@
       color: var(--text);
       min-height: 100vh;
       display: flex; flex-direction: column;
-      background: linear-gradient(160deg, #0f0c29 0%, #241b4d 45%, #12102e 100%);
-      background-attachment: fixed;
+      background: #12102e;
       overflow-x: hidden;
-    }
-
-    /* ===== 星空 ===== */
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-image:
-        radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.9), transparent 60%),
-        radial-gradient(1px 1px at 34% 8%, rgba(255,255,255,.7), transparent 60%),
-        radial-gradient(1.5px 1.5px at 58% 30%, rgba(167,139,250,.9), transparent 60%),
-        radial-gradient(1px 1px at 76% 12%, rgba(255,255,255,.8), transparent 60%),
-        radial-gradient(1.5px 1.5px at 90% 38%, rgba(103,232,249,.8), transparent 60%),
-        radial-gradient(1px 1px at 20% 62%, rgba(255,255,255,.6), transparent 60%),
-        radial-gradient(1.5px 1.5px at 44% 80%, rgba(255,122,195,.7), transparent 60%),
-        radial-gradient(1px 1px at 68% 66%, rgba(255,255,255,.7), transparent 60%),
-        radial-gradient(1.5px 1.5px at 86% 84%, rgba(167,139,250,.7), transparent 60%);
-      animation: twinkle 4s ease-in-out infinite alternate;
-    }
-    @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
-
-    /* ===== 极光光斑 ===== */
-    .aurora { position: fixed; z-index: 0; border-radius: 50%; filter: blur(100px); pointer-events: none; opacity: .35; }
-    .aurora.a1 { width: 460px; height: 460px; top: -140px; left: -120px;
-      background: radial-gradient(circle, #ff7ac3, transparent 70%); animation: drift 14s ease-in-out infinite alternate; }
-    .aurora.a2 { width: 420px; height: 420px; top: 20%; right: -160px;
-      background: radial-gradient(circle, #6d5dfc, transparent 70%); animation: drift 18s ease-in-out infinite alternate-reverse; }
-    .aurora.a3 { width: 380px; height: 380px; bottom: -160px; left: 30%;
-      background: radial-gradient(circle, #22d3ee, transparent 70%); opacity: .22; animation: drift 16s ease-in-out infinite alternate; }
-    @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.15); } }
-
-    /* ===== 飘落樱花 ===== */
-    .petal { position: fixed; top: -6vh; z-index: 0; pointer-events: none; user-select: none;
-      opacity: .8; filter: drop-shadow(0 2px 6px rgba(255,122,195,.4)); animation: fall linear infinite; }
-    .petal.p1 { left: 8%;  font-size: 1.2rem; animation-duration: 13s; animation-delay: 0s; }
-    .petal.p2 { left: 26%; font-size: .9rem;  animation-duration: 17s; animation-delay: 3s; }
-    .petal.p3 { left: 48%; font-size: 1.4rem; animation-duration: 15s; animation-delay: 6s; }
-    .petal.p4 { left: 66%; font-size: 1rem;   animation-duration: 19s; animation-delay: 1.5s; }
-    .petal.p5 { left: 82%; font-size: 1.3rem; animation-duration: 14s; animation-delay: 8s; }
-    .petal.p6 { left: 93%; font-size: .8rem;  animation-duration: 21s; animation-delay: 4.5s; }
-    @keyframes fall {
-      0%   { transform: translateY(0) translateX(0) rotate(0deg); }
-      25%  { transform: translateY(26vh) translateX(3vw) rotate(90deg); }
-      50%  { transform: translateY(52vh) translateX(-2vw) rotate(180deg); }
-      75%  { transform: translateY(78vh) translateX(3vw) rotate(270deg); }
-      100% { transform: translateY(112vh) translateX(-1vw) rotate(360deg); }
     }
 
     main { position: relative; z-index: 1; flex: 1; width: 100%; max-width: 660px;
@@ -162,41 +117,16 @@
   </style>
 </head>
 <body>
-  <!-- 极光 -->
-  <div class="aurora a1"></div>
-  <div class="aurora a2"></div>
-  <div class="aurora a3"></div>
-  <!-- 飘落樱花 -->
-  <span class="petal p1">🌸</span>
-  <span class="petal p2">🌸</span>
-  <span class="petal p3">🌸</span>
-  <span class="petal p4">🌸</span>
-  <span class="petal p5">🌸</span>
-  <span class="petal p6">🌸</span>
-
 <main id="app">
 
-  <!-- 主页面（无参数访问） -->
-  <div v-if="view === 'home'">
-    <h1>🎀 夜瑗yeizny 短链</h1>
-    <p class="subtitle">✦ 共 {{ links.length }} 个短链 ✦</p>
-    <a v-for="l in links" :key="l.path" :href="l.path" class="card">
-      <span class="path">{{ l.path }}</span>
-      <span class="target">Go?</span>
-      <span class="badge" :class="l.type">{{ l.type === 'choice' ? '✨ 选择' : '🚀 跳转' }}</span>
-    </a>
-    <p v-if="!links.length" class="subtitle">(｡•́︿•̀｡) 暂无短链，去管理后台添加吧～</p>
-  </div>
-
   <!-- 选择页面 -->
-  <div v-else-if="view === 'choice'">
+  <div v-if="view === 'choice'">
     <div class="center"><h1>✨ {{ choice.title }}</h1></div>
     <p class="subtitle">&nbsp;</p>
     <a v-for="(o, i) in choice.options" :key="i" :href="o.url" class="option-card">
       <div class="option-label">{{ o.label }}</div>
       <div class="option-desc">{{ o.description }}</div>
     </a>
-    <div class="center"><a href="/" class="link-btn">← 回到首页</a></div>
   </div>
 
   <!-- 404 -->
@@ -205,7 +135,6 @@
     <p class="kaomoji">Σ(っ °Д °;)っ</p>
     <h1>短链不存在</h1>
     <p class="subtitle">路径 <code>{{ path }}</code> 在 夜瑗yeizny 中没有对应的跳转目标…</p>
-    <a href="/" class="link-btn">回到首页 →</a>
   </div>
 
   <!-- 查询失败 -->
@@ -214,11 +143,14 @@
     <p class="kaomoji">(╥﹏╥)</p>
     <h1>夜瑗yeizny 查询失败</h1>
     <p class="subtitle">{{ error }}</p>
-    <a href="/" class="link-btn">重试 / 回首页</a>
   </div>
 
   <footer>
+    Copyright © 2024-2026 本站
+    <br>
     版本 {{ version || 'Error' }}
+    <br>
+    本次更新日志：{{ versionLog || 'Null' }}
   </footer>
 </main>
 
@@ -230,10 +162,10 @@
     setup: function () {
       var path = decodeURIComponent(location.pathname);
       var view = ref('loading');
-      var links = ref([]);
       var choice = ref({ title: '', options: [] });
       var error = ref('');
       var version = ref('…');
+      var versionLog = ref('');
 
       // 读取版本号（JSON 不能用 import() 加载，必须 fetch；绝对路径避免 SPA 深层路由解析错误）
       fetch('/admin-version.json').then(function (r) {
@@ -241,9 +173,11 @@
         return r.json();
       }).then(function (d) {
         version.value = d.version || 'Error';
+        versionLog.value = d.versionLog || 'Null';
       }).catch(function (e) {
         console.error('[夜瑗yeizny] 读取版本号失败:', e);
         version.value = 'Error';
+        versionLog.value = 'Null';
       });
 
       // 运行时查询 D1（经 Pages Function 代理，浏览器无法直连 D1 REST API：CORS 限制）
@@ -252,29 +186,7 @@
           .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
       }
 
-      function describe(l) {
-        if (l.type === 'choice') {
-          var opts = [];
-          try { opts = JSON.parse(l.target || '[]'); } catch (e) {}
-          return (l.title || '选择') + ' → ' + opts.map(function (o) { return o.label; }).join('、');
-        }
-        return l.target;
-      }
-
-      // 1. 无参数访问：主页面
-      function loadHome() {
-        apiQuery('').then(function (res) {
-          if (!res.data || res.data.ok !== true) throw new Error((res.data && res.data.error) || 'HTTP ' + res.status);
-          links.value = (res.data.links || []).filter(function (l) { return l.path !== '/'; });
-          view.value = 'home';
-        }).catch(function (e) {
-          console.error('[夜瑗yeizny] 查询失败:', e);
-          error.value = '无法连接：' + e.message;
-          view.value = 'error';
-        });
-      }
-
-      // 2. 有参数访问：查询跳转地址 -> 控制台输出 -> 自动跳转
+      // 查询跳转地址 -> 控制台输出 -> 自动跳转
       function resolve() {
         apiQuery(path).then(function (res) {
           if (!res.data || res.data.ok !== true) { view.value = '404'; return; }
@@ -297,11 +209,9 @@
         });
       }
 
-      onMounted(function () {
-        if (path === '/' || path === '') loadHome(); else resolve();
-      });
+      onMounted(resolve);
 
-      return { view: view, path: path, links: links, choice: choice, error: error, describe: describe, version: version };
+      return { view: view, path: path, choice: choice, error: error, version: version, versionLog: versionLog };
     }
   }).mount('#app');
 })();
