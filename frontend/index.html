@@ -196,6 +196,7 @@
             var opts = [];
             try { opts = JSON.parse(link.target || '[]'); } catch (e) {}
             choice.value = { title: link.title || '选择', options: opts };
+            document.title = '夜瑗yeizny短链 - ' + choice.value.title;
             console.log('[夜瑗yeizny] 选择页面配置:', choice.value);
             view.value = 'choice';
           } else {
